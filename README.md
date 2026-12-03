@@ -18,7 +18,6 @@ This project aims to convert unstructured placement notices into structured info
 - Eligibility and Qualifications
 - Job Location
 - Required Skills
-- Experience
 - Training Stipend (if mentioned)
 
 ## Important Rule
