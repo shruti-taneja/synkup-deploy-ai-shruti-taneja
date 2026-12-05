@@ -154,3 +154,40 @@ The original documents are kept privately in `data/private/`. Anonymized copies 
 - [x] Observations, assumptions and questions recorded.
 - [x] Field table prepared using three inputs.
 - [ ] Findings discussed with the project owner.
+
+---
+
+## 8. Day 4 – Open Questions for the Extractor
+
+### 1. Missing Field Representation
+
+**QUESTION:** When a placement notice does not mention a field such as stipend, application deadline or eligibility, should the extractor return `null`, "Not mentioned", or another standard value?
+
+**Who settles it:** Project owner.
+
+**Why it matters:** This decision affects the JSON output structure and consistent handling of missing information.
+
+### 2. Compensation Structure
+
+**QUESTION:** When compensation contains fixed pay, variable pay, training stipend or performance-based stipend, should these be extracted into separate fields or combined into one compensation field?
+
+**Who settles it:** Project owner.
+
+**Why it matters:** This affects the compensation fields in the extraction schema.
+
+### 3. Role-Specific Eligibility
+
+**ASSUMING:** If a placement notice contains multiple roles with different eligibility criteria, the extractor should record eligibility separately for each role instead of combining all criteria.
+
+**Who settles it:** Project owner.
+
+**Why it matters:** This prevents eligibility requirements for one role from being incorrectly applied to another role.
+
+### Day 4 Status
+
+- [x] Five placement inputs compared.
+- [x] Patterns identified.
+- [x] Exceptions documented with source file and line references.
+- [x] Owner decision questions prepared.
+- [ ] Owner answers received and recorded.
+- [ ] Comparison table updated based on an owner's answer.
