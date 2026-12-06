@@ -40,3 +40,29 @@
 ## Owner / Cohort Response Status
 
 No owner response has been received, and no cohort member was contacted as a stand-in. The owner-dependent table changes are therefore still pending.
+
+## 9. Day 5 – Ranked Open Questions and Design Assumptions
+
+### 1. Avisoft Compensation and Employment Bond
+
+**QUESTION:** Is the average TEC of ₹4.5 LPA guaranteed after the internship, or does it depend on performance? What are the exact conditions of the two-year employment bond?
+
+**Who settles it:** Panjab University placement coordinator or Avisoft HR.
+
+**Why it matters:** The extractor must not treat average compensation as guaranteed or invent bond conditions.
+
+### 2. Missing Field Representation
+
+**ASSUMING:** If a placement notice does not mention a field, the extractor will return `null` instead of `"Not mentioned"` or removing the field.
+
+**Who settles it:** Me (schema choice).
+
+**Why it matters:** This keeps the JSON structure consistent.
+
+### 3. Role-Specific Eligibility
+
+**ASSUMING:** If a placement notice contains multiple roles with different eligibility criteria, the extractor will store eligibility separately for each role.
+
+**Who settles it:** Me (schema choice).
+
+**Why it matters:** This prevents eligibility requirements for one role from being incorrectly applied to another role.

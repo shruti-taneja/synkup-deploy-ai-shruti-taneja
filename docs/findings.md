@@ -112,8 +112,8 @@ The original documents are kept privately in `data/private/`. Anonymized copies 
 
 ### Assumed
 
-1. The ₹4.5 LPA compensation is not guaranteed because it depends on internship performance.
-2. Permanent employment is offered only to candidates who successfully qualify after the internship.
+1. The notice mentions an average TEC of ₹4.5 LPA depending on performance, but whether this amount is guaranteed is unclear.
+2. Permanent employment may depend on successful completion of the internship and the company's selection process.
 3. The candidate's final work location may be either Mohali or Jammu, but the proposal does not specify individual allocation.
 
 ### Questions
@@ -125,13 +125,13 @@ The original documents are kept privately in `data/private/`. Anonymized copies 
 
 ## 5. Combined Field Table – Three Inputs
 
-| Field                | PlanetSpark                               | uEngage               | Avisoft                                                      |
-| -------------------- | ----------------------------------------- | --------------------- | ------------------------------------------------------------ |
-| Company              | PlanetSpark                               | uEngage               | Avisoft                                                      |
-| Role                 | Business Development Counsellor (BDC)     | Four internship roles | Not specified in the reviewed role information               |
-| Academic eligibility | All degrees; batches 2024–2027            | Not mentioned         | MCA and M.Sc. Computer Science; 60% in 12th and Graduation   |
-| Salary / Stipend     | ₹6.50–₹7.20 LPA; ₹21,428 training stipend | Not mentioned         | ₹15,000/month stipend; average TEC ₹4.5 LPA after internship |
-| Application deadline | Not mentioned                             | Not mentioned         | Not mentioned                                                |
+| Field | PlanetSpark | uEngage | Avisoft |
+|---|---|---|---|
+| Company | PlanetSpark | uEngage | Avisoft |
+| Role | Business Development Counsellor (BDC) | Four internship roles | Not specified in the reviewed role information |
+| Academic eligibility | All degrees; batches 2024–2027 | Not mentioned | MCA and M.Sc. Computer Science; 60% in 12th and Graduation |
+| Salary / Stipend | ₹6.50–₹7.20 LPA; ₹21,428 training stipend | Not mentioned | ₹15,000/month stipend; average TEC ₹4.5 LPA after internship |
+| Application deadline | Not mentioned | Not mentioned | Not mentioned |
 
 ## 6. Initial Findings
 
@@ -157,37 +157,39 @@ The original documents are kept privately in `data/private/`. Anonymized copies 
 
 ---
 
-## 8. Day 4 – Open Questions for the Extractor
+## 8. Day 5 – Open Questions and Design Assumptions
 
-### 1. Missing Field Representation
+### 1. Avisoft Compensation and Employment Bond
 
-**QUESTION:** When a placement notice does not mention a field such as stipend, application deadline or eligibility, should the extractor return `null`, "Not mentioned", or another standard value?
+**QUESTION:** Is the average TEC of ₹4.5 LPA mentioned in the Avisoft notice guaranteed after the internship, or does it depend on performance? What are the exact conditions of the two-year employment bond?
 
-**Who settles it:** Project owner.
+**Who settles it:** Panjab University placement coordinator or Avisoft HR.
 
-**Why it matters:** This decision affects the JSON output structure and consistent handling of missing information.
+**Why it matters:** The extractor must not treat average compensation as guaranteed or invent bond conditions.
 
-### 2. Compensation Structure
+### 2. Missing Field Representation
 
-**QUESTION:** When compensation contains fixed pay, variable pay, training stipend or performance-based stipend, should these be extracted into separate fields or combined into one compensation field?
+**ASSUMING:** If a placement notice does not mention a field such as stipend, application deadline or eligibility, the extractor will return `null` instead of writing "Not mentioned" or removing the field.
 
-**Who settles it:** Project owner.
+**Who settles it:** Me (schema choice).
 
-**Why it matters:** This affects the compensation fields in the extraction schema.
+**Why it matters:** Using `null` keeps the JSON structure consistent and clearly represents missing information.
 
 ### 3. Role-Specific Eligibility
 
-**ASSUMING:** If a placement notice contains multiple roles with different eligibility criteria, the extractor should record eligibility separately for each role instead of combining all criteria.
+**ASSUMING:** If a placement notice contains multiple job roles with different eligibility criteria, the extractor will store eligibility separately for each role.
 
-**Who settles it:** Project owner.
+**Who settles it:** Me (schema choice).
 
 **Why it matters:** This prevents eligibility requirements for one role from being incorrectly applied to another role.
 
-### Day 4 Status
+### Day 5 – Follow-up
 
-- [x] Five placement inputs compared.
-- [x] Patterns identified.
-- [x] Exceptions documented with source file and line references.
-- [x] Owner decision questions prepared.
-- [ ] Owner answers received and recorded.
-- [ ] Comparison table updated based on an owner's answer.
+- [ ] Avisoft questions sent to the placement coordinator.
+- [ ] If no reply is received today, ask a cohort member to review the table design as a stand-in.
+- [ ] Record the stand-in's name and feedback.
+- [ ] Update the comparison table if an actual answer changes any detail.
+- [ ] Commit `weekly/week-01.md`.
+- [ ] Post Week 01 in the SynKUp cohort channel.
+
+**Note:** Avisoft's average TEC and bond conditions are still unverified. Unknown details will not be invented.
