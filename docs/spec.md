@@ -18,7 +18,7 @@ The tool should distinguish candidate requirements from general company informat
 
 ## What comes out
 
-The tool extracts available information and returns it as structured JSON.
+The output must be a JSON object containing all nine fields listed below. For each field, return the value stated in the notice, or apply the missing information rule when the value is absent.
 
 The current expected output contains these nine fields:
 
@@ -32,9 +32,24 @@ The current expected output contains these nine fields:
 8. `required_skills`
 9. `training_stipend`
 
-**Missing information rule:** If a detail is not present in the notice, the output must say `"Not mentioned"`. The tool must not invent information.
 
-The output should keep the internship stipend separate from the post-internship salary package.
+**Missing information rule:**
+- Input: A placement notice with no salary information.
+- Expected output: `salary_package` must be `null` and the output must include `salary_missing`.
+- False case: A notice with no salary produces an invented salary such as `5 LPA`, or the output does not include `salary_missing`.
+- Other missing fields must say `"Not mentioned"`. The tool must not invent information.
+
+**Multiple roles rule:**
+- Input: The uEngage notice listing AI Product Intern, React Frontend Intern, Tech Operations Intern and Graphic Designer Intern.
+- Expected output: All four job roles must appear in the output.
+- False case: The output contains only three of the four roles.
+- The final representation (array or separate records) remains OPEN.
+
+**Required skills rule:**
+- Input: The Avisoft notice mentioning Java, .NET, Python, PHP and JavaScript as company technology, without identifying them as applicant requirements.
+- Expected output: `required_skills` must be `"Not mentioned"`.
+- False case: The output lists any of those company technologies as candidate-required skills.
+
 
 ### Worked example 1 — Ordinary input
 
