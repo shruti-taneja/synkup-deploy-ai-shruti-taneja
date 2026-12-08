@@ -1,0 +1,37 @@
+
+{
+  "source": "Avisoft placement notice",
+  "input_facts": {
+    "company_name": "Avisoft",
+    "eligibility_criteria": "Candidate to have 60% or above percentage in 12th, Graduation (aggregate of the semesters for which result is declared). No active backlogs in the Graduation / Post Graduation as of today. MCA and M.Sc of 2027 graduating batch.",
+    "salary_or_stipend": "Stipend of INR 15,000 for during the first 6-month internship period. Per annum average TEC 4.5 LPA after 6 months internship period depending on performance.",
+    "job_role": "Not mentioned",
+    "application_deadline": "Not mentioned"
+  },
+  "actual_extractor_output": {
+    "company_name": "Avisoft",
+    "job_role": "Not mentioned",
+    "eligibility_criteria": "Candidate to have 60% or above percentage in 12th, Graduation (aggregate of the semesters for which result is declared). No active backlogs in the Graduation / Post Graduation as of today. MCA and M.Sc of 2027 graduating batch.",
+    "required_skills": "Java, .NET, Python, PHP, and JavaScript",
+    "experience": "Not mentioned",
+    "salary_or_stipend": "Stipend of INR 15,000 for during the first 6-month internship period. Per annum average TEC 4.5 LPA after 6 months internship period depending on performance.",
+    "application_deadline": "Not mentioned"
+  },
+  "expected_output": {
+  "company_name": "Avisoft",
+  "job_role": "Not mentioned",
+  "minimum_cgpa": "Not mentioned",
+  "salary_package": "Average TEC 4.5 LPA, depending on performance",
+  "application_deadline": "Not mentioned",
+  "eligibility_and_qualifications": "MCA/MSc 2027; 60% or above in Class 12 and graduation; no active backlogs",
+  "job_location": "Mohali/Jammu",
+  "required_skills": "Not mentioned",
+  "training_stipend": "₹15,000 per month for the first six months"
+},
+  "OPEN": [
+    "Confirm the final output schema.",
+    "Separate internship stipend from post-internship salary package.",
+    "Do not classify company technology context as candidate required skills.",
+    "Confirm how job location is represented."
+  ]
+}

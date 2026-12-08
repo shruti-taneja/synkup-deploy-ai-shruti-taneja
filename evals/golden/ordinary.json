@@ -1,0 +1,48 @@
+
+{
+  "source": "uEngage placement notice",
+  "input_facts": {
+    "company_name": "uEngage",
+    "job_roles": [
+      "AI Product Intern",
+      "React Frontend Intern",
+      "Tech Operations Intern",
+      "Graphic Designer Intern"
+    ],
+    "job_location": "Chandigarh IT Park",
+    "internship_duration": "6 months to 1 year"
+  },
+  "actual_extractor_output": {
+    "Company name": "uEngage",
+    "Job role": "AI Product Intern, React Frontend Intern, Tech Operations Intern, Graphic Designer Intern",
+    "Eligibility criteria": "Not mentioned",
+    "Required skills": "AI Product Intern: Python, OpenAI APIs, Claude APIs, Prompt Engineering, Pandas, NumPy, Scikit-Learn, Jupyter, Git, LangChain, Vector Databases. React Frontend Intern: React, JavaScript, TypeScript, HTML, CSS, REST APIs, Git, Figma, Redux. Tech Operations Intern: MS Excel, Communication, Problem Solving, Teamwork, Quick Learner, Attention To Detail. Graphic Designer Intern: Adobe, Adobe Suite, Photoshop, Canva, Basic Video Editing, Attention To Detail.",
+    "Experience": "Not mentioned",
+    "Salary or stipend": "Not mentioned",
+    "Application deadline": "Not mentioned"
+  },
+
+  "expected_output": {
+    "company_name": "uEngage",
+    "job_role": [
+      "AI Product Intern",
+      "React Frontend Intern",
+      "Tech Operations Intern",
+      "Graphic Designer Intern"
+    ],
+    "minimum_cgpa": "Not mentioned",
+    "salary_package": "Not mentioned",
+    "application_deadline": "Not mentioned",
+    "eligibility_and_qualifications": "Not mentioned",
+    "job_location": "Chandigarh IT Park",
+    "required_skills": "OPEN - verify against source notice",
+    "training_stipend": "Not mentioned"
+  },
+  "OPEN": [
+    "Confirm the final output field names.",
+    "Confirm whether multiple roles should be stored in one string or an array.",
+    "Confirm whether Mohali and Jammu are both valid job locations for this role.",
+    "Confirm whether internship duration belongs in the output schema.",
+    "Map the actual extractor fields to the agreed nine specification fields."
+  ]
+}
