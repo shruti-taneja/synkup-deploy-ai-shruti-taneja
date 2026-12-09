@@ -1,3 +1,5 @@
+# Project Specification
+
 ## What goes in
 
 The tool accepts placement and internship notices in PDF format.
@@ -12,7 +14,9 @@ The input documents may contain:
 - Required skills and qualifications
 - Internship duration
 
-Some details may be missing, unclear, or presented differently across notices. A single notice may also contain multiple job roles with different requirements.
+Some details may be missing, unclear, or presented differently across notices.
+
+Some notices may contain multiple job roles with different requirements. However, the initial demo will handle one job role per notice. Support for multiple roles is out of scope for now.
 
 The tool should distinguish candidate requirements from general company information. For example, a company's technology stack must not automatically be treated as skills required from applicants.
 
@@ -32,41 +36,42 @@ The current expected output contains these nine fields:
 8. `required_skills`
 9. `training_stipend`
 
-
 **Missing information rule:**
+
 - Input: A placement notice with no salary information.
 - Expected output: `salary_package` must be `null` and the output must include `salary_missing`.
 - False case: A notice with no salary produces an invented salary such as `5 LPA`, or the output does not include `salary_missing`.
 - Other missing fields must say `"Not mentioned"`. The tool must not invent information.
 
-**Multiple roles rule:**
-- Input: The uEngage notice listing AI Product Intern, React Frontend Intern, Tech Operations Intern and Graphic Designer Intern.
-- Expected output: All four job roles must appear in the output.
-- False case: The output contains only three of the four roles.
-- The final representation (array or separate records) remains OPEN.
+**Multiple roles — OUT OF SCOPE for initial demo:**
+
+- Input: The uEngage notice listing four job roles.
+- Initial demo: Handle one job role per notice. Extracting all four roles from one notice is not required.
+- Revisit if the owner confirms the required output format (array or separate records).
 
 **Required skills rule:**
+
 - Input: The Avisoft notice mentioning Java, .NET, Python, PHP and JavaScript as company technology, without identifying them as applicant requirements.
 - Expected output: `required_skills` must be `"Not mentioned"`.
 - False case: The output lists any of those company technologies as candidate-required skills.
 
-
-### Worked example 1 — Ordinary input
+## Worked example 1 — Ordinary input
 
 **Source:** uEngage placement notice
 
-**Input facts:** The notice lists four roles: AI Product Intern, React Frontend Intern, Tech Operations Intern and Graphic Designer Intern. It mentions Chandigarh IT Park as the location and an internship duration of 6 months to 1 year.
+**Input facts:** The notice lists four roles: AI Product Intern, React Frontend Intern, Tech Operations Intern and Graphic Designer Intern. It mentions Chandigarh IT Park as the location and an internship duration of 6 months to 1 year. For the initial demo, only one job role will be handled from this notice.
 
 **Expected output (draft):**
 
 See [ordinary.json](../evals/golden/ordinary.json) for the worked input, actual extractor output and expected output.
 
 **OPEN:**
+
 - Confirm whether multiple job roles should be represented as an array or separate records.
 - Confirm whether internship duration should be added to the nine-field output schema.
 - Verify the role-specific required skills against the original notice before finalizing the expected output.
 
-### Worked example 2 — Awkward input
+## Worked example 2 — Awkward input
 
 **Source:** Avisoft placement notice
 
@@ -77,12 +82,13 @@ See [ordinary.json](../evals/golden/ordinary.json) for the worked input, actual 
 See [awkward.json](../evals/golden/awkward.json) for the worked input, actual extractor output and expected output.
 
 **OPEN:**
+
 - Confirm whether the average TEC and monthly stipend should remain separate fields.
 - Confirm whether Mohali and Jammu are both valid job locations for this role; the notice currently confirms company office addresses.
 - Ensure company technology information is not incorrectly extracted as candidate-required skills.
 - Confirm the final output schema and missing-value convention.
 
-### Golden examples
+## Golden examples
 
 The two worked examples are saved separately:
 
@@ -90,3 +96,25 @@ The two worked examples are saved separately:
 - [Awkward example — Avisoft](../evals/golden/awkward.json)
 
 These examples use real placement notices and preserve uncertain decisions with OPEN markers.
+
+## Boundaries
+
+### IN SCOPE
+
+- Accept placement and internship notices in PDF format and extract the nine defined fields.
+- Report the CGPA and eligibility criteria exactly as stated in the notice.
+- Flag missing or unclear information without inventing details.
+
+### OUT OF SCOPE
+
+- **Deciding student eligibility:** The tool reports the CGPA and eligibility criteria. The placement coordinator makes the eligibility decision. Revisit if the owner approves a clearly defined eligibility decision process.
+- **Sending emails to students:** The current tool only extracts information and does not contact students. Revisit if the owner requests an email feature.
+
+### PROVISIONAL
+
+- Whether internship duration should be added to the nine-field output schema remains OPEN, pending the owner's decision.
+- Whether multiple-role support should be added after the initial demo remains undecided.
+
+### Tempted by, not built
+
+- Automatically ranking students by CGPA. This is not built because the tool reports placement information; it does not make student selection decisions.
