@@ -97,6 +97,27 @@ The two worked examples are saved separately:
 
 These examples use real placement notices and preserve uncertain decisions with OPEN markers.
 
+## Failure behaviour
+
+The default response is **partial with a flag** when only one field cannot be extracted. The tool must never silently hide a failure.
+
+| Trigger | Response | What the caller sees | Flag |
+|---|---|---|---|
+| The file is not a valid PDF input | reject | "Invalid file. Please upload a valid PDF." No extraction is performed. | `invalid_file` |
+| A field does not parse | partial with a flag | Other extracted fields are returned. The failed field is `null` if it is salary, with a warning that the field could not be extracted. | `field_unparsed` |
+| The model API is down | retry | Retry up to two times. If both attempts fail, show "Model service unavailable. Please try again later." | `model_unavailable` |
+| The API returns 429 (too many requests) | retry | Retry up to two times with a wait between attempts. If unsuccessful, show "Too many requests. Please try again later." | `rate_limited` |
+| The JSON response is invalid or cut off | retry | Retry once. If the response is still invalid, show "The model returned an invalid response. Please try again." | `invalid_json` |
+| The input is longer than the model can read in one call | reject | "Document is too long to process in one request. Please provide a shorter document." | `input_too_long` |
+
+## Model plan
+
+- **Model:** Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`), called through the Google GenAI Python SDK.
+- **Token usage and cost:** One earlier measured run used 4,535 input tokens and 578 output tokens (5,113 total), with an estimated paid-tier cost of ₹0.52. The model used for that measurement needs to be confirmed, so this is a historical estimate, not a confirmed cost for Gemini 3.5 Flash-Lite. Actual usage will be checked using API usage metadata.
+- **Cache and reuse:** The extraction instructions and output field definitions are reused across notices. API context caching is not currently implemented. Each notice is processed separately.
+- **Rules and cheaper processing:** Python and PyMuPDF handle PDF opening, text extraction, file validation, length checks and JSON validation. Gemini handles understanding the notice and extracting its fields. Simple checks should not require another model call.
+- **Cost cap:** Set a provisional maximum budget of ₹1 per PDF extraction run, including retries. Stop further model calls if the cap would be exceeded. Review this cap against actual token usage and billing before production use.
+
 ## Boundaries
 
 ### IN SCOPE
