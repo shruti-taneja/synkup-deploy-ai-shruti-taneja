@@ -193,3 +193,27 @@ The original documents are kept privately in `data/private/`. Anonymized copies 
 - [ ] Post Week 01 in the SynKUp cohort channel.
 
 **Note:** Avisoft's average TEC and bond conditions are still unverified. Unknown details will not be invented.
+
+---
+
+## 9. Day 12 – Dirty-data Runs
+
+| **Input file** | **What I got** | **Label** |
+| :--- | :--- | :--- |
+| `01_field_removed.pdf` | `job_location` was extracted as "Not mentioned". | Handled |
+| `02_empty_field.pdf` | `training_stipend` was extracted as "Not mentioned"; `salary_missing` remained `false`. | Handled |
+| `03_unit_changed.pdf` | The changed salary format was recognised, but salaries for different processes were combined into one range and their labels were lost. | Partially handled |
+| `04_broken_line.pdf` | The job role was correctly reconstructed despite the line break. | Handled |
+| `05_second_role.pdf` | Business Development Counsellor (BDC) and Data Analyst were merged into one job role. | Incorrect extraction |
+| `06_hinglish_line.pdf` | The output remained in English, but the effect of the Hinglish sentence could not be confirmed because the same information was already in the original notice. | Needs review |
+
+### Overall Observations
+
+1. Missing fields and empty fields were handled correctly in these tests.
+2. The extractor reconstructed the job role despite a line break.
+3. The changed salary format was recognised, but process-specific salary details were lost.
+4. Two separate job roles were merged into one field.
+5. The effect of the Hinglish sentence needs further testing.
+6. The first two runs initially encountered temporary Gemini API 503 errors. Both succeeded on retry.
+
+**Note:** No fixes were made during these dirty-data runs. The purpose was to observe and record the extractor's behaviour.
