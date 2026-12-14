@@ -1,0 +1,29 @@
+
+Extract the following fields from the placement notice:
+
+1. company_name
+2. job_role
+3. minimum_cgpa
+4. salary_package
+5. application_deadline
+6. eligibility_and_qualifications
+7. job_location
+8. required_skills
+9. training_stipend
+10. salary_missing
+
+Rules:
+- Use only information explicitly available in the placement notice.
+- Never guess, assume, or invent information. Distinguish confirmed salary packages from average CTC, company revenue, or other compensation-related figures. Do not extract these figures as salary_package unless the notice explicitly identifies them as the offered package.
+- For missing fields other than salary_package, use "Not mentioned".
+- If salary is missing, use null for salary_package and true for salary_missing.
+- If salary is available, use false for salary_missing.
+- Do not confuse company technologies with skills required from candidates.
+- Return valid JSON only.
+- Do not include explanations or Markdown code fences.
+
+Example of missing salary:
+{
+    "salary_package": null,
+    "salary_missing": true
+}

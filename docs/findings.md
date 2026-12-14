@@ -169,24 +169,34 @@ The original documents are kept privately in `data/private/`. Anonymized copies 
 
 ### 2. Missing Field Representation
 
-**ASSUMING:** If a placement notice does not mention a field such as stipend, application deadline or eligibility, the extractor will return `null` instead of writing "Not mentioned" or removing the field.
+**INITIAL ASSUMPTION:** Missing fields would be represented using `null`.
 
-**Who settles it:** Me (schema choice).
+**FINAL PROJECT RULE:**
 
-**Why it matters:** Using `null` keeps the JSON structure consistent and clearly represents missing information.
+- If salary is missing, `salary_package` must be `null` and `salary_missing` must be `true`.
+- If salary is available, `salary_missing` must be `false`.
+- Other missing fields must contain `"Not mentioned"`.
+
+**Who settles it:** Me (final schema decision).
+
+**Why it matters:** Consistent missing-field representation makes the JSON output predictable and easier to validate.
+
+**Note:** This final rule supersedes the earlier assumption that every missing field should use `null`.
 
 ### 3. Role-Specific Eligibility
 
-**ASSUMING:** If a placement notice contains multiple job roles with different eligibility criteria, the extractor will store eligibility separately for each role.
+**INITIAL ASSUMPTION:** If a placement notice contains multiple job roles with different eligibility criteria, the extractor should store eligibility separately for each role.
 
-**Who settles it:** Me (schema choice).
+**FINAL PROJECT SCOPE:** The current extractor handles one job role per notice. Multiple roles in a single notice are outside the current scope.
+
+**Who settles it:** Me (scope decision).
 
 **Why it matters:** This prevents eligibility requirements for one role from being incorrectly applied to another role.
 
 ### Day 5 – Follow-up
 
 - [ ] Avisoft questions sent to the placement coordinator.
-- [ ] If no reply is received today, ask a cohort member to review the table design as a stand-in.
+- [ ] If no reply is received, ask a cohort member to review the table design as a stand-in.
 - [ ] Record the stand-in's name and feedback.
 - [ ] Update the comparison table if an actual answer changes any detail.
 - [ ] Commit `weekly/week-01.md`.
@@ -196,10 +206,10 @@ The original documents are kept privately in `data/private/`. Anonymized copies 
 
 ---
 
-## 9. Day 12 – Dirty-data Runs
+## 9. Day 12 – Dirty-Data Runs
 
-| **Input file** | **What I got** | **Label** |
-| :--- | :--- | :--- |
+| Input file | What I got | Label |
+|---|---|---|
 | `01_field_removed.pdf` | `job_location` was extracted as "Not mentioned". | Handled |
 | `02_empty_field.pdf` | `training_stipend` was extracted as "Not mentioned"; `salary_missing` remained `false`. | Handled |
 | `03_unit_changed.pdf` | The changed salary format was recognised, but salaries for different processes were combined into one range and their labels were lost. | Partially handled |
@@ -217,3 +227,243 @@ The original documents are kept privately in `data/private/`. Anonymized copies 
 6. The first two runs initially encountered temporary Gemini API 503 errors. Both succeeded on retry.
 
 **Note:** No fixes were made during these dirty-data runs. The purpose was to observe and record the extractor's behaviour.
+
+---
+
+## 10. Day 13 – Prompt Baseline (Before Change)
+
+Three placement notices were tested using the externalized prompt in `src/prompt.txt`.
+
+### Baseline Results
+
+| Input | Observed issue | Pydantic validation |
+|---|---|---|
+| Avisoft | Average TEC of 4.5 LPA was extracted as `salary_package`, although the notice did not confirm it as the offered salary package. | Passed |
+| PlanetSpark | Laptop availability and willingness to relocate to Gurgaon were missing from `eligibility_and_qualifications`. | Passed |
+| uEngage | Four different internship roles were combined into one `job_role` field, violating the one-role-per-notice scope. | Passed |
+
+### Detailed Observations
+
+**1. Avisoft**
+
+- Extracted `salary_package`: `"4.5 LPA"`.
+- The source describes this as average TEC depending on performance.
+- It is not confirmed as a guaranteed offered salary package.
+- Issue: Incorrect compensation field mapping.
+
+**2. PlanetSpark**
+
+- Extracted `salary_package`: `"Up to ₹7.2 LPA Total CTC"`.
+- The source provides different salary figures for different processes.
+- The output did not preserve the process-specific salary distinction.
+- Laptop availability and relocation requirements were not included in the extracted eligibility information.
+- Issue: Loss of compensation details and missing eligibility information.
+
+**3. uEngage**
+
+- Extracted four roles in one `job_role` field:
+  - AI Product Intern
+  - React Frontend Intern
+  - Tech Operations Intern
+  - Graphic Designer Intern
+- The current project scope supports one job role per notice.
+- Issue: Multiple roles merged into a single field.
+
+### Overall Baseline Observation
+
+All three outputs passed Pydantic structural validation.
+
+However, structural validation does not guarantee factual accuracy. The outputs contained semantic extraction errors, including incorrect field mapping, missing information and multiple roles combined into one field.
+
+**Purpose of the next test:** Change one prompt instruction and run the same three inputs again to compare the results before and after the prompt change.
+
+---
+
+## 11. Day 13 – Prompt Change and After-Change Results
+
+### Prompt Change
+
+The original prompt instruction:
+
+> Never guess, assume, or invent information.
+
+was replaced with:
+
+> Never guess, assume, or invent information. Distinguish confirmed salary packages from average CTC, company revenue, or other compensation-related figures. Do not extract these figures as salary_package unless the notice explicitly identifies them as the offered package.
+
+**Purpose:** Prevent average compensation figures from being incorrectly extracted as offered salary packages.
+
+Only this instruction was changed. The same three input PDFs were used for comparison.
+
+### 1. Avisoft – After Prompt Change
+
+**Observed output:**
+
+- `salary_package`: `null`
+- `salary_missing`: `true`
+- Training stipend: INR 15,000 for the first six-month internship period.
+- Eligibility information: 60% or above in 12th and Graduation, no active backlogs, MCA and M.Sc. 2027 batch.
+- Pydantic validation: Passed.
+
+**Before vs After:**
+
+| Field | Before | After |
+|---|---|---|
+| `salary_package` | `"4.5 LPA"` | `null` |
+| `salary_missing` | `false` | `true` |
+
+**Observation:** The updated prompt prevented the average TEC of ₹4.5 LPA from being extracted as the offered salary package.
+
+**Result:** Improved field mapping.
+
+### 2. PlanetSpark – After Prompt Change
+
+**Observed output:**
+
+- `salary_package`: Up to ₹7.2 LPA Total CTC.
+- `salary_missing`: `false`.
+- Job role: Business Development Counsellor (BDC).
+- Job location: Gurgaon.
+- Eligibility now includes English proficiency, personal laptop availability and willingness to relocate to Gurgaon.
+- `required_skills`: `"Not mentioned"`.
+- Pydantic validation: Passed.
+
+**Before vs After:**
+
+| Field | Before | After |
+|---|---|---|
+| `eligibility_and_qualifications` | Degree and batch details | Degree, batch, English proficiency, laptop and relocation requirements |
+| `required_skills` | Communication, consultative selling, business development and English | `"Not mentioned"` |
+| `salary_package` | Up to ₹7.2 LPA Total CTC | Up to ₹7.2 LPA Total CTC |
+
+**Observation:**
+
+1. Laptop and relocation requirements were captured after the prompt change.
+2. However, `required_skills` regressed to `"Not mentioned"` despite the source containing relevant skills.
+3. Process-specific salary distinctions were still not preserved.
+
+**Result:** Partially improved, with a regression in required skills.
+
+### 3. uEngage – After Prompt Change
+
+**Observed output:**
+
+- `job_role`: AI Product Intern, React Frontend Intern, Tech Operations Intern, Graphic Designer Intern.
+- `eligibility_and_qualifications`: Students.
+- `required_skills`: MS Excel, Communication, Problem Solving, Teamwork, Quick Learner, Attention To Detail, Adobe Suite, Photoshop, Canva, Basic Video Editing.
+- `salary_package`: `null`.
+- `salary_missing`: `true`.
+- Pydantic validation: Passed.
+
+**Before vs After:**
+
+| Field | Before | After |
+|---|---|---|
+| `job_role` | Four roles merged | Four roles still merged |
+| `eligibility_and_qualifications` | Detailed description | Only "Students" |
+| `required_skills` | Skills extracted | Skills extracted |
+
+**Observation:** The prompt change did not resolve the multiple-role extraction issue. Eligibility information also became less detailed.
+
+**Result:** Role extraction issue persists; eligibility extraction regressed.
+
+### Overall After-Change Observations
+
+1. Avisoft's average TEC was no longer incorrectly extracted as the offered salary package.
+2. PlanetSpark's laptop and relocation requirements were captured in eligibility information.
+3. PlanetSpark's `required_skills` field regressed to `"Not mentioned"`.
+4. PlanetSpark's process-specific salary details were still not preserved.
+5. The uEngage after-change test is pending.
+
+**Important:** The Avisoft issue was incorrect field mapping, not an invented numerical value. The ₹4.5 LPA figure exists in the source notice as average TEC.
+
+
+
+### Invented-Value Log – Before and After Prompt Change
+
+| Input | Before prompt change | After prompt change |
+|---|---|---|
+| Avisoft | No confirmed invented value. Average TEC of 4.5 LPA was incorrectly mapped to salary_package. | No confirmed invented value. Salary was correctly represented as missing. |
+| PlanetSpark | No confirmed invented value identified. Some eligibility information was omitted. | No confirmed invented value identified. Required skills were omitted. |
+| uEngage | No confirmed invented value identified. Four roles were merged into one field. | No confirmed invented value identified. Four roles were still merged into one field. |
+
+**Conclusion:** No confirmed fabricated values were identified in these three comparisons. The observed problems were incorrect field mapping, omission of information and multiple roles merged into one field. These observations are based on the recorded outputs and source notices.
+
+### Validation Note
+
+All completed after-change runs passed Pydantic validation.
+
+Pydantic checks the output structure and data types. It does not independently verify whether the extracted information is factually correct.
+
+---
+
+## 12. Step 3 – Current Status
+
+- [x] Moved the extraction prompt to `src/prompt.txt`.
+- [x] Updated `extract_fields()` to read the external prompt file.
+- [x] Configured Gemini to return JSON.
+- [x] Ran three baseline inputs.
+- [x] Recorded baseline extraction issues.
+- [x] Changed one prompt instruction.
+- [x] Re-ran Avisoft using the updated prompt.
+- [x] Re-ran PlanetSpark using the updated prompt.
+- [x] Re-run uEngage using the updated prompt.
+- [x] Checked Pydantic validation for completed runs.
+- [x] Implement validation-failure retry once with the error.
+- [x] Add `shape_invalid` handling if the retry also fails.
+- [x] Run three tests with broken output.
+- [x] Complete the final before-and-after comparison.
+- [x] Record invented-value observations before and after the prompt change.
+
+**Current conclusion:** The prompt change improved Avisoft's salary classification and PlanetSpark's eligibility extraction, but it also caused a regression in PlanetSpark's required skills. More testing is needed before concluding that the prompt is consistently better.
+
+
+---
+
+## 13. Step 3 – Validation Retry Tests and Final Comparison
+
+### Validation Retry Implementation
+
+- Added Pydantic JSON validation using `model_validate_json()`.
+- If the first validation fails, the validation error is sent to Gemini for one retry.
+- If the retry also fails, the output is flagged with `shape_invalid: true`.
+
+### Broken-Output Tests
+
+Three automated tests were added in `tests/test_retry.py`.
+
+| Test | Result |
+|---|---|
+| Invalid JSON followed by valid JSON | Passed |
+| Missing required fields followed by valid JSON | Passed |
+| Both initial and retry outputs invalid | Passed |
+
+### Full Test Suite
+
+Command: `pytest -q`
+
+Result: 5 passed, 3 xfailed.
+
+The three xfailed tests are existing expected failures.
+
+### Before-and-After Error Classification
+
+| Input | Before prompt change | After prompt change |
+|---|---|---|
+| Avisoft | Average TEC incorrectly mapped to salary_package | Correctly represented as missing salary |
+| PlanetSpark | Laptop and relocation requirements missing | Captured, but required_skills regressed |
+| uEngage | Four roles merged into one field | Multiple roles still merged; eligibility became less detailed |
+
+### Invented-Value Observation
+
+No confirmed fabricated value was identified in the recorded three-input comparison.
+
+The Avisoft ₹4.5 LPA value was present in the source notice as average TEC. The error was incorrect field mapping, not numerical invention.
+
+The recorded issues were primarily incorrect field mapping, missing information, and multiple roles merged into one field.
+
+### Final Conclusion
+
+The prompt change improved Avisoft salary classification and PlanetSpark eligibility extraction, but did not consistently improve all fields.
+
+Pydantic validation and the one-retry mechanism are implemented and tested. Structural validation does not guarantee factual extraction accuracy.

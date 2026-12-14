@@ -1,11 +1,12 @@
-[
-  {
-    "Company name": "uEngage",
-    "Job role": "AI Product Intern, React Frontend Intern, Tech Operations Intern, Graphic Designer Intern",
-    "Eligibility criteria": "Not mentioned",
-    "Required skills": "AI Product Intern: Python, OpenAI APIs, Claude APIs, Prompt Engineering, Pandas, NumPy, Scikit-Learn, Jupyter, Git, LangChain, Vector Databases. React Frontend Intern: React, JavaScript, TypeScript, HTML, CSS, REST APIs, Git, Figma, Redux. Tech Operations Intern: MS Excel, Communication, Problem Solving, Teamwork, Quick Learner, Attention To Detail. Graphic Designer Intern: Adobe, Adobe Suite, Photoshop, Canva, Basic Video Editing, Attention To Detail.",
-    "Experience": "Not mentioned",
-    "Salary or stipend": "Not mentioned",
-    "Application deadline": "Not mentioned"
-  }
-]
+{
+    "company_name": "uEngage",
+    "job_role": "AI Product Intern, React Frontend Intern, Tech Operations Intern, Graphic Designer Intern",
+    "minimum_cgpa": "Not mentioned",
+    "salary_package": null,
+    "application_deadline": "Not mentioned",
+    "eligibility_and_qualifications": "Students",
+    "job_location": "Chandigarh IT Park",
+    "required_skills": "MS Excel, Communication, Problem Solving, Teamwork, Quick Learner, Attention To Detail, Adobe Suite, Photoshop, Canva, Basic Video Editing",
+    "training_stipend": "Not mentioned",
+    "salary_missing": true
+}
