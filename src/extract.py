@@ -1,6 +1,8 @@
 
+import re
 import os
 import json
+import time
 import pymupdf
 
 from dotenv import load_dotenv
@@ -19,6 +21,36 @@ if not api_key:
 
 # Connect to Gemini
 client = genai.Client(api_key=api_key)
+
+
+# Extract CGPA without losing decimal values
+def extract_minimum_cgpa(text):
+
+    pattern = (
+        r"\b(?:min(?:imum)?\s*)?CGPA\s*[:\-]?\s*(\d+(?:\.\d+)?)"
+        r"|(\d+(?:\.\d+)?)\s*CGPA\b"
+    )
+
+    match = re.search(pattern, text, re.IGNORECASE)
+
+    if match:
+        value = match.group(1) or match.group(2)
+        return float(value)
+
+    return None
+
+
+# Apply the correct CGPA value
+def correct_cgpa(output_data, text):
+
+    cgpa = extract_minimum_cgpa(text)
+
+    if cgpa is not None:
+        output_data["minimum_cgpa"] = str(cgpa)
+    else:
+        output_data["minimum_cgpa"] = "Not mentioned"
+
+    return output_data
 
 
 # Expected output structure
@@ -79,7 +111,8 @@ def extract_fields(text, validation_error=None):
         }
     )
 
-    return response.text
+    # Return complete response for text and token usage
+    return response
 
 
 # Validate raw JSON using Pydantic
@@ -90,47 +123,100 @@ def validate_output(data):
     return validated_data
 
 
-# Process one placement PDF
-def process_pdf(pdf_path):
+# Collect Gemini token usage
+def add_token_usage(response, totals):
+
+    usage = response.usage_metadata
+
+    if usage is None:
+        print("Token usage information not available.")
+        return
+
+    totals["input"] += usage.prompt_token_count or 0
+    totals["output"] += usage.candidates_token_count or 0
+    totals["cached"] += usage.cached_content_token_count or 0
+    totals["thoughts"] += usage.thoughts_token_count or 0
+
+
+# Process one placement PDF and measure each stage
+def process_pdf(pdf_path, run_number):
+
+    print(f"\n========== RUN {run_number} ==========")
+
+    total_start = time.perf_counter()
+
+    timings = {
+        "PDF text extraction": 0,
+        "Gemini API call": 0,
+        "Pydantic validation": 0,
+        "CGPA correction": 0,
+        "Output saving": 0
+    }
+
+    token_totals = {
+        "input": 0,
+        "output": 0,
+        "cached": 0,
+        "thoughts": 0
+    }
 
     # Step 1: Extract text from PDF
+    start = time.perf_counter()
+
     text = extract_text(pdf_path)
 
+    timings["PDF text extraction"] += time.perf_counter() - start
+
     # Step 2: Get initial extraction from Gemini
-    raw_output = extract_fields(text)
+    start = time.perf_counter()
+
+    response = extract_fields(text)
+
+    timings["Gemini API call"] += time.perf_counter() - start
+
+    add_token_usage(response, token_totals)
+
+    raw_output = response.text
 
     # Step 3: Validate the first output
+    start = time.perf_counter()
+
     try:
 
         validated_data = validate_output(raw_output)
 
-        output_data = validated_data.model_dump()
-
-        print("Initial validation successful.")
-
     except ValidationError as first_error:
+
+        timings["Pydantic validation"] += time.perf_counter() - start
 
         print("Initial validation failed.")
         print("Retrying once with validation error...")
 
-        # Step 4: Retry once with the validation error
-        raw_output = extract_fields(
+        # Step 4: Retry once with validation error
+        start = time.perf_counter()
+
+        retry_response = extract_fields(
             text,
             validation_error=str(first_error)
         )
 
-        # Step 5: Validate the retry output
+        timings["Gemini API call"] += time.perf_counter() - start
+
+        add_token_usage(retry_response, token_totals)
+
+        raw_output = retry_response.text
+
+        # Step 5: Validate retry output
+        start = time.perf_counter()
+
         try:
 
             validated_data = validate_output(raw_output)
 
-            output_data = validated_data.model_dump()
-
-            print("Retry validation successful.")
-
         except ValidationError as second_error:
 
-            # Step 6: Flag output if retry also fails
+            timings["Pydantic validation"] += time.perf_counter() - start
+
             output_data = {
                 "shape_invalid": True,
                 "raw_output": raw_output,
@@ -140,7 +226,33 @@ def process_pdf(pdf_path):
             print("Retry validation failed.")
             print("Output flagged as shape_invalid.")
 
-    # Step 7: Save output
+        else:
+
+            timings["Pydantic validation"] += time.perf_counter() - start
+
+            output_data = validated_data.model_dump()
+
+            cgpa_start = time.perf_counter()
+            output_data = correct_cgpa(output_data, text)
+            timings["CGPA correction"] += time.perf_counter() - cgpa_start
+
+            print("Retry validation successful.")
+
+    else:
+
+        timings["Pydantic validation"] += time.perf_counter() - start
+
+        output_data = validated_data.model_dump()
+
+        cgpa_start = time.perf_counter()
+        output_data = correct_cgpa(output_data, text)
+        timings["CGPA correction"] += time.perf_counter() - cgpa_start
+
+        print("Initial validation successful.")
+
+    # Step 6: Save output
+    start = time.perf_counter()
+
     os.makedirs("outputs", exist_ok=True)
 
     output_path = "outputs/" + os.path.basename(pdf_path).replace(
@@ -150,9 +262,40 @@ def process_pdf(pdf_path):
     with open(output_path, "w", encoding="utf-8") as file:
         json.dump(output_data, file, indent=4, ensure_ascii=False)
 
-    print("Output saved:", output_path)
+    timings["Output saving"] += time.perf_counter() - start
+
+    total_time = time.perf_counter() - total_start
+
+    # Step 7: Print timings
+    print("\nTIME TAKEN:")
+
+    for stage, seconds in timings.items():
+        print(f"{stage}: {seconds:.3f} seconds")
+
+    print(f"Total processing time: {total_time:.3f} seconds")
+
+    # Step 8: Print token usage
+    print("\nTOKEN USAGE:")
+    print("Input tokens:", token_totals["input"])
+    print("Output tokens:", token_totals["output"])
+    print("Thinking tokens:", token_totals["thoughts"])
+    print("Cached input tokens:", token_totals["cached"])
+    print(
+        "Uncached input tokens:",
+        token_totals["input"] - token_totals["cached"]
+    )
+    print(
+        "Billable output tokens (output + thinking):",
+        token_totals["output"] + token_totals["thoughts"]
+    )
+
+    print("\nOutput saved:", output_path)
 
 
+# Run the same input twice
 if __name__ == "__main__":
 
-    process_pdf("01-inputs/avisoft_input.pdf")
+    pdf_path = "01-inputs/avisoft_input.pdf"
+
+    process_pdf(pdf_path, 1)
+    process_pdf(pdf_path, 2)

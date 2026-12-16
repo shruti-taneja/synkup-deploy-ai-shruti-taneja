@@ -467,3 +467,59 @@ The recorded issues were primarily incorrect field mapping, missing information,
 The prompt change improved Avisoft salary classification and PlanetSpark eligibility extraction, but did not consistently improve all fields.
 
 Pydantic validation and the one-retry mechanism are implemented and tested. Structural validation does not guarantee factual extraction accuracy.
+
+## Day 14 – Timing and Cost Analysis
+
+**Model:** Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`)
+
+### Execution Time
+
+| Stage | Run 1 | Run 2 |
+|---|---:|---:|
+| PDF text extraction | 0.018 s | 0.018 s |
+| Gemini API call | 1.878 s | 1.479 s |
+| Pydantic validation | 0.000 s | 0.000 s |
+| CGPA correction | 0.002 s | 0.001 s |
+| Output saving | 0.004 s | 0.002 s |
+| Total processing time | 1.903 s | 1.500 s |
+
+### Token Usage
+
+| Token type | Run 1 | Run 2 |
+|---|---:|---:|
+| Input tokens | 1073 | 1073 |
+| Output tokens | 192 | 188 |
+| Thinking tokens | 0 | 0 |
+| Cached input tokens | 0 | 0 |
+
+### Cost Calculation
+
+**Google Gemini API paid-tier pricing:**
+- Input: $0.30 per million tokens
+- Output: $2.50 per million tokens
+- Cached input: $0.03 per million tokens
+
+**Price page:** https://ai.google.dev/gemini-api/docs/pricing
+
+**Price page checked:** 16 December 2026
+
+**USD to INR conversion:** $1 = ₹92.1139
+
+| Measurement | Estimated cost |
+|---|---:|
+| Run 1 | ₹0.0739 |
+| Run 2 | ₹0.0729 |
+| Average cost per PDF | ₹0.0734 |
+| Estimated cost for 1,000 similar inputs | ₹73.41 |
+
+No cached tokens were used in either run.
+
+These are estimated costs using paid-tier pricing. Actual charges depend on the API billing tier.
+
+### Observations
+
+1. Both runs completed successfully.
+2. Gemini API calls took most of the processing time.
+3. Pydantic validation and CGPA correction took very little time.
+4. No cached tokens were reported.
+5. This was a two-run test using one PDF, not a general performance benchmark.
