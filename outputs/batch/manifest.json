@@ -1,0 +1,44 @@
+{
+    "processed": {
+        "03270ff2e276d9d81561b018ba886e11937e928c98214d3218ca286a79a7cba4": {
+            "source_file": "avisoft_input.pdf",
+            "source_sha256": "2c36435ec339089ad668595ac9d61a4099644c198253ef09d6b63570170f0adc",
+            "content_sha256": "c5eb6fe5fa89cf39bcab600d64d2f021901e34a807a186a0e7c839a30ffbbd37",
+            "fingerprint": "03270ff2e276d9d81561b018ba886e11937e928c98214d3218ca286a79a7cba4",
+            "output_path": "outputs\\batch\\avisoft_input_03270ff2e276.json",
+            "status": "completed"
+        },
+        "ee901c402d25c87e5a4047e983a67a1911749ac925480b0d223a1c6cb7e21762": {
+            "source_file": "planetspark_input.pdf",
+            "source_sha256": "16b7faab8e3f5a3ef4d2f77348a0bd4a6c10325e1b9f7b7fe208daa03b3797f3",
+            "content_sha256": "f76200810ca5df36895e22c4e4e30eac44fe61072c21e7f70b8389a5bad03f38",
+            "fingerprint": "ee901c402d25c87e5a4047e983a67a1911749ac925480b0d223a1c6cb7e21762",
+            "output_path": "outputs\\batch\\planetspark_input_ee901c402d25.json",
+            "status": "completed"
+        },
+        "356894556a2094a8b7a0c7ecb2c6aac7edef00dc60dcc51aa7e3ec078da232c5": {
+            "source_file": "relinns_input.pdf",
+            "source_sha256": "2f6259ea9b8485679dc8a15a0c1cc561bf3458fa652eaad25ff689f66d360d18",
+            "content_sha256": "2807f2906c3672050bdaacdd15592b57bc49d4e7042a2dd25927835a7fef90b3",
+            "fingerprint": "356894556a2094a8b7a0c7ecb2c6aac7edef00dc60dcc51aa7e3ec078da232c5",
+            "output_path": "outputs\\batch\\relinns_input_356894556a20.json",
+            "status": "completed"
+        },
+        "f13ae330a2eded52fcbcf17e7a6131af98c56f7a22103b3c49206c0c44db7402": {
+            "source_file": "solitaire_input.pdf",
+            "source_sha256": "744c8ca12b116288216f1ea2c3889edcbd9937b855f0683b31abcdbfd90ed933",
+            "content_sha256": "47734e5530efb6e5dd0490bc21145c939806278ec5e3abf351786cc771261dfe",
+            "fingerprint": "f13ae330a2eded52fcbcf17e7a6131af98c56f7a22103b3c49206c0c44db7402",
+            "output_path": "outputs\\batch\\solitaire_input_f13ae330a2ed.json",
+            "status": "completed"
+        },
+        "9d9b145f0bcc23d2feaff9ff2d66508e87fbdf38f65581f8560469c84cbf1b61": {
+            "source_file": "uengage_input.pdf",
+            "source_sha256": "d4b3a294479ace49f1dcd88613aa7540fde100712bb71e725d40afcac1f5a44e",
+            "content_sha256": "c67eea471b2a1b8bcc346322b79a3ee8596d5563f0bcb71dfa0f6274f5f39d34",
+            "fingerprint": "9d9b145f0bcc23d2feaff9ff2d66508e87fbdf38f65581f8560469c84cbf1b61",
+            "output_path": "outputs\\batch\\uengage_input_9d9b145f0bcc.json",
+            "status": "completed"
+        }
+    }
+}

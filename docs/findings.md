@@ -373,7 +373,7 @@ Only this instruction was changed. The same three input PDFs were used for compa
 2. PlanetSpark's laptop and relocation requirements were captured in eligibility information.
 3. PlanetSpark's `required_skills` field regressed to `"Not mentioned"`.
 4. PlanetSpark's process-specific salary details were still not preserved.
-5. The uEngage after-change test is pending.
+5. The uEngage after-change test was completed. Multiple roles were still merged, and eligibility information became less detailed.
 
 **Important:** The Avisoft issue was incorrect field mapping, not an invented numerical value. The ₹4.5 LPA figure exists in the source notice as average TEC.
 
@@ -523,3 +523,99 @@ These are estimated costs using paid-tier pricing. Actual charges depend on the 
 3. Pydantic validation and CGPA correction took very little time.
 4. No cached tokens were reported.
 5. This was a two-run test using one PDF, not a general performance benchmark.
+
+## Day 15 – Five-Run Extraction Stability
+
+### Test Setup
+
+- **Input:** `01-inputs/avisoft_input.pdf`
+- **Model:** Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`)
+- **Total successful runs:** 5
+- **Output folder:** `outputs/stability/`
+- **Purpose:** Check whether the extractor returns consistent results when the same PDF is processed multiple times.
+
+### Five-Run Stability Results
+
+| Field | Stable or Not | Note |
+|---|---|---|
+| company_name | Stable | All five runs returned Avisoft. |
+| job_role | Stable | All five runs returned "Not mentioned". |
+| minimum_cgpa | Stable | All five runs returned "Not mentioned". |
+| salary_package | Stable | All five runs returned 4.5 LPA. However, this is average TEC, not a confirmed offered salary package. |
+| application_deadline | Stable | All five runs returned "Not mentioned". |
+| eligibility_and_qualifications | Not stable | The same main eligibility conditions were extracted, but their order and wording changed. |
+| job_location | Stable | All five runs returned Mohali and Jammu. These are company office locations; candidate allocation is not confirmed. |
+| required_skills | Stable | All five runs returned "Not mentioned". |
+| training_stipend | Not stable | All runs returned INR 15,000, but Run 3 did not include the six-month duration. |
+| salary_missing | Stable | All five runs returned false. This needs review because the salary classification is questionable. |
+
+### Observations
+
+1. Company name, job role, minimum CGPA and application deadline remained consistent across all five runs.
+2. Eligibility information varied in wording and order, although the main conditions remained the same.
+3. Training stipend amount remained consistent, but the duration was missing in Run 3.
+4. The average TEC of 4.5 LPA was extracted as salary_package in all five runs.
+5. The salary_missing field returned false in every run.
+6. Consistent output does not always mean correct output. The average TEC still needs proper classification.
+7. Gemini returned temporary 503 errors during testing. The five successful runs were eventually completed.
+
+### Conclusion
+
+The five-run experiment showed that most extracted fields were stable. Eligibility and training stipend details showed some variation in wording and completeness.
+
+Exact string comparison is not suitable for every field. Property-based tests are more appropriate for fields where the same information can be expressed in different ways.
+
+The salary classification also needs further review because the average TEC was consistently extracted as the offered salary package.
+
+**Note:** The Day 13 after-prompt-change result for Avisoft showed a missing salary, whereas these five runs returned 4.5 LPA. This difference needs investigation before considering the salary extraction reliable.
+
+## Day 15 – Batch Processing and Duplicate Prevention
+
+### Batch Test Setup
+
+- Input folder: `01-inputs/`
+- Total PDF inputs: 5
+- Track: EXTRACT
+- Duplicate detection: SHA-256 fingerprint
+- Manifest: `outputs/batch/manifest.json`
+
+### Batch Run Results
+
+| Measurement | First run | Second run |
+|---|---:|---:|
+| Total input PDFs | 5 | 5 |
+| Newly processed | 5 | 0 |
+| Previously processed and skipped | 0 | 5 |
+| Failed inputs | 0 | 0 |
+| Total unique completed outputs | 5 | 5 |
+
+### Duplicate Prevention
+
+1. Each PDF is identified using a SHA-256 fingerprint of its source file and extracted text.
+2. The fingerprint is stored in `outputs/batch/manifest.json`.
+3. Previously processed PDFs are skipped when the corresponding output file exists.
+4. Failed inputs are not added to the processed manifest.
+5. Each completed input has one output file, preventing duplicate extraction records.
+
+### Automated Test
+
+**Test file:** `tests/test_batch_idempotency.py`
+
+The test creates two temporary PDF inputs and uses a fake extraction function to avoid Gemini API calls.
+
+It runs the batch twice and checks:
+
+- First run returns 2 completed outputs.
+- Second run also returns 2 completed outputs.
+- Extraction is called only twice.
+- The manifest contains exactly 2 unique records.
+
+**Command:** `pytest tests/test_batch_idempotency.py -v`
+
+**Result:** 1 passed.
+
+### Conclusion
+
+The batch processed all five real placement PDFs successfully. On the second run, all five previously processed PDFs were skipped.
+
+The automated test also confirmed that running the batch twice does not increase the number of completed outputs or create duplicate manifest records.
