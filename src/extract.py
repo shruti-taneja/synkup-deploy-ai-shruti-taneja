@@ -235,7 +235,10 @@ def process_pdf(pdf_path, run_number=1, output_path=None):
             timings["Pydantic validation"] += time.perf_counter() - start
 
             output_data = validated_data.model_dump()
-
+            output_data["required_skills"] = keep_source_supported_skills(
+                output_data["required_skills"],
+                text
+            )
             cgpa_start = time.perf_counter()
             output_data = correct_cgpa(output_data, text)
             timings["CGPA correction"] += time.perf_counter() - cgpa_start
@@ -247,7 +250,10 @@ def process_pdf(pdf_path, run_number=1, output_path=None):
         timings["Pydantic validation"] += time.perf_counter() - start
 
         output_data = validated_data.model_dump()
-
+        output_data["required_skills"] = keep_source_supported_skills(
+            output_data["required_skills"],
+            text
+        )
         cgpa_start = time.perf_counter()
         output_data = correct_cgpa(output_data, text)
         timings["CGPA correction"] += time.perf_counter() - cgpa_start
@@ -536,3 +542,15 @@ if __name__ == "__main__":
     else:
 
         run_batch()
+
+def keep_source_supported_skills(skills, source_text):
+
+    source_lower = source_text.lower()
+
+    supported_skills = [
+        skill.strip()
+        for skill in skills.split(",")
+        if skill.strip().lower() in source_lower
+    ]
+
+    return ", ".join(supported_skills)
