@@ -1,0 +1,8 @@
+{"case_id":"01_avisoft_salary","type":"edge","expected":{"salary_package":null,"salary_missing":true},"actual":{"salary_package":"4.5 LPA","salary_missing":false}}
+{"case_id":"02_avisoft_skills","type":"edge","expected":{"required_skills":"Not mentioned"},"actual":{"required_skills":"Not mentioned"}}
+{"case_id":"03_planetspark_role","type":"normal","expected":{"company_name":"PlanetSpark","job_role":"Business Development Counsellor (BDC)"},"actual":{"company_name":"PlanetSpark","job_role":"Business Development Counsellor (BDC)"}}
+{"case_id":"04_relinns_company","type":"normal","expected":{"company_name":"Relinns"},"actual":{"company_name":"Relinns"}}
+{"case_id":"05_solitaire_salary","type":"normal","expected":{"salary_package":"3.6 LPA – 4.2 LPA"},"actual":{"salary_package":"3.6 LPA – 4.2 LPA"}}
+{"case_id":"06_uengage_missing_salary","type":"edge","expected":{"salary_package":null,"salary_missing":true},"actual":{"salary_package":null,"salary_missing":true}}
+{"case_id":"07_dirty_field_removed","type":"failure","expected":{"job_location":"Not mentioned"},"actual":{"job_location":"Not mentioned"}}
+{"case_id":"08_dirty_second_role","type":"failure","expected":{"job_role":"Business Development Counsellor (BDC)"},"actual":{"job_role":"Business Development Counsellor (BDC), Data Analyst"}}

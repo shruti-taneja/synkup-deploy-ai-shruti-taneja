@@ -16,7 +16,7 @@
 | Requirement tests | The three selected requirements from the spec are checked. | `tests/test_spec.py` | 3 (xfail) | I run them using pytest. |
 | Unit tests | Each component performs its individual task correctly. | `tests/` | Not started | I will run them using pytest. |
 | Shape tests | Invalid model output is not accepted. | `tests/` | Not started | I will run them using pytest. |
-| Evals | Extracted output is compared with expected output from real notices. | `evals/golden/` | 2 golden examples | I will review them manually for now. |
+| Evals | Saved extractor outputs are compared with manually labelled expected values. | `evals/cases.jsonl`, `evals/score.py`, and `evals/golden/` | 8 snapshot cases + 2 legacy golden examples | I run the scoring script and pytest. |
 | Failure tests | The tool handles the failure cases defined in the spec. | `tests/test_failures.py` | Not started | I will run them using pytest. |
 | Regression tests | Previously fixed extraction mistakes do not return. | `tests/` | Not started | I will run them using pytest. |
 
@@ -30,13 +30,26 @@
 
 ## 3. Eval set
 
-1. **Number of cases:** 2 golden examples.
+1. **Number of cases:** 8 cases stored in `evals/cases.jsonl`.
 2. **How they were chosen:**
-   - Normal case: uEngage notice with four different internship roles.
-   - Awkward case: Avisoft notice with missing job role and deadline, separate stipend and salary information, and company technology that could be mistaken for required skills.
-3. **Expected values:** Prepared using the original placement notices and reviewed against their extracted text. The examples are saved in `evals/golden/ordinary.json` and `evals/golden/awkward.json`.
-4. **What I do not test yet:** All five placement notices, every possible PDF format, model outages, invalid model responses, and exact accuracy across all nine output fields.
+   - Normal cases: PlanetSpark, Relinns, and Solitaire placement notices.
+   - Edge cases: Avisoft's average TEC versus confirmed salary, company technology versus candidate skills, and uEngage's missing salary.
+   - Failure cases: a removed job-location field and a notice containing a second role.
+3. **Expected and actual values:** Expected values are manually labelled using the source-notice findings and known dirty-input results. Actual values are taken from saved extractor outputs and documented dirty-input observations. These are snapshot evaluations; Gemini is not called again during scoring.
+4. **Scoring method:** `evals/score.py` compares expected and actual values using exact matches and prints correct matches per field.
+5. **Current results:**
 
+   | Field | Exact matches |
+   | :--- | :--- |
+   | `salary_package` | 2/3 (66.7%) |
+   | `salary_missing` | 1/2 (50%) |
+   | `required_skills` | 1/1 (100%) |
+   | `company_name` | 2/2 (100%) |
+   | `job_role` | 1/2 (50%) |
+   | `job_location` | 1/1 (100%) |
+
+6. **Test execution:** `python -m pytest evals/test_evals.py -v` — 1 passed.
+7. **What I do not test yet:** All ten output fields, every possible PDF format, all six dirty inputs, live Gemini behaviour, model outages, invalid model responses, and generalisation to unseen notices. The current scores are based on a small selected dataset and should not be treated as overall production accuracy.
 ## 4. Pass criteria for release
 
 For the initial version:
@@ -54,7 +67,9 @@ Full eval accuracy targets will be decided after a larger evaluation set is prep
 
 - The three requirement tests are currently marked xfail because the expected behaviours are not yet implemented or finalized.
 - The tests currently use hardcoded example values; they do not yet call the Gemini extractor.
-- Only two golden examples are available.
+- The two examples in `evals/golden/` are legacy golden examples; the separate 8-case snapshot evaluation is maintained in `evals/cases.jsonl`.
+- The 8-case evaluation covers only selected fields, not all ten output fields in every case.
+- The snapshot scoring compares saved predictions; it does not make fresh Gemini API calls.
 - The final representation of multiple roles is still an OPEN decision.
 - Automated GitHub Actions testing is not configured yet.
 
